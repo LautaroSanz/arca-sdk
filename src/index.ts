@@ -5,6 +5,8 @@ import { ENDPOINTS, type Environment } from "./config/endpoints";
 import { dummy } from "./services/electronic-billing/operations/dummy";
 import { ultimoAutorizado } from "./services/electronic-billing/operations/ultimo-autorizado";
 import { solicitarCae } from "./services/electronic-billing/operations/fecae-solicitar";
+import { compConsultar } from "./services/electronic-billing/operations/comp-consultar";
+import type { CompConsultarInput, CompConsultarResult } from "./services/electronic-billing/operations/comp-consultar";
 import {
   getTiposCbte,
   getTiposConcepto,
@@ -74,7 +76,7 @@ import type { TicketStorage } from "./core/storage/ticket-storage";
 import type { NtpClock } from "./core/wsaa/ntp";
 import type { Logger } from "./core/logging/logger";
 
-export const SDK_VERSION = "0.6.1" as const;
+export const SDK_VERSION = "0.7.0" as const;
 
 export type ServiceWsdlKey =
   | "wsfev1"
@@ -138,6 +140,7 @@ export interface ElectronicBillingService {
   dummy(): Promise<DummyResult>;
   createInvoice(input: FeCaeSolicitarInput): Promise<FeCaeSolicitarResult>;
   lastAuthorized(input: UltimoAutorizadoInput): Promise<UltimoAutorizadoResult>;
+  getInvoice(input: CompConsultarInput): Promise<CompConsultarResult>;
   params: ElectronicBillingParams;
 }
 
@@ -211,6 +214,7 @@ export class Arca {
       dummy: async () => dummy(await getAuthed()),
       createInvoice: async (input) => solicitarCae(await getAuthed(), input),
       lastAuthorized: async (input) => ultimoAutorizado(await getAuthed(), input),
+      getInvoice: async (input) => compConsultar(await getAuthed(), input),
       params: {
         tiposCbte: async () => getTiposCbte(await getAuthed()),
         tiposConcepto: async () => getTiposConcepto(await getAuthed()),
@@ -281,6 +285,7 @@ export type {
   DuplicateInvoiceErrorOptions,
 } from "./services/electronic-billing/operations/fecae-solicitar";
 export { DuplicateInvoiceError } from "./services/electronic-billing/operations/fecae-solicitar";
+export type { CompConsultarInput, CompConsultarResult } from "./services/electronic-billing/operations/comp-consultar";
 export type {
   UltimoAutorizadoInput,
   UltimoAutorizadoResult,

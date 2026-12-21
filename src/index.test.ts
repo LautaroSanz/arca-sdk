@@ -7,7 +7,7 @@ afterEach(() => {
 
 describe("public API shape", () => {
   it("exports SDK_VERSION", () => {
-    expect(publicApi.SDK_VERSION).toBe("0.6.1");
+    expect(publicApi.SDK_VERSION).toBe("0.7.0");
   });
 
   it("exports Arca class", () => {
@@ -100,6 +100,7 @@ describe("Arca construction", () => {
     expect(typeof arca.electronicBilling.dummy).toBe("function");
     expect(typeof arca.electronicBilling.createInvoice).toBe("function");
     expect(typeof arca.electronicBilling.lastAuthorized).toBe("function");
+    expect(typeof arca.electronicBilling.getInvoice).toBe("function");
     expect(typeof arca.electronicBilling.params.tiposCbte).toBe("function");
     expect(typeof arca.electronicBilling.params.cotizacion).toBe("function");
     expect(typeof arca.register.personaA4).toBe("function");
