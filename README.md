@@ -1,12 +1,22 @@
 # arca-sdk
 
-SDK TypeScript para los web services de ARCA (ex-AFIP). Se conecta directo a los endpoints oficiales, sin proxies ni servicios intermedios.
+[![npm](https://img.shields.io/npm/v/@lautarosanz/arca-sdk)](https://www.npmjs.com/package/@lautarosanz/arca-sdk) ![node](https://img.shields.io/badge/node-%3E%3D20-339933) ![license](https://img.shields.io/badge/license-MIT-blue)
 
-Repo privado. No se publica en npm.
+SDK TypeScript para los web services de ARCA (ex-AFIP). Se conecta directo a los endpoints oficiales, sin proxies, sin servicios intermedios y sin pagar por comprobante.
 
-Ver documentacion detallada en la vault (entrada: `ARCA SDK - Index.md`).
+```bash
+npm install @lautarosanz/arca-sdk
+```
 
-## Alcance v0.1.0
+- **WSAA**: firma PKCS#7 y cache del ticket de acceso (12 h).
+- **Factura electrónica (WSFEv1)**: CAE, último comprobante, consulta de comprobantes y catálogos.
+- **WSMTXCA** (factura con detalle) y **WSCDC** (constatación de comprobantes).
+- Storage del ticket pluggable (memoria y filesystem de fábrica), homologación y producción.
+- Funciona en serverless: los WSDL se pueden inyectar inline para evitar el arranque en frío.
+
+Documentación detallada: [`ARCA SDK - Index.md`](./ARCA%20SDK%20-%20Index.md).
+
+## Alcance (v0.1.0, base)
 
 - Autenticacion WSAA (firma PKCS#7, loginCms, cache de ticket 12h)
 - Cliente SOAP generico con Auth Proxy que inyecta Token/Sign/Cuit
@@ -34,7 +44,7 @@ pnpm run build
 ## Uso basico
 
 ```typescript
-import { Arca } from "arca-sdk";
+import { Arca } from "@lautarosanz/arca-sdk";
 import { readFileSync } from "node:fs";
 
 const arca = new Arca({
@@ -86,7 +96,7 @@ console.log(result.FeDetResp[0].CAE);
 Por default el SDK fetchea el WSDL de cada servicio al primer uso (`${endpoint}?WSDL`). En serverless o ambientes con egress restringido conviene precargarlos:
 
 ```typescript
-import { Arca, fetchWsdls } from "arca-sdk";
+import { Arca, fetchWsdls } from "@lautarosanz/arca-sdk";
 
 // Una vez por proceso/contenedor
 const wsdls = await fetchWsdls("production");
@@ -107,7 +117,7 @@ El objeto `wsdls` es `Partial<Record<ServiceWsdlKey, string>>` — podes pasar s
 Por default el ticket se cachea en memoria. Para persistir en disco:
 
 ```typescript
-import { Arca, FsTicketStorage } from "arca-sdk";
+import { Arca, FsTicketStorage } from "@lautarosanz/arca-sdk";
 
 const arca = new Arca({
   cuit: "...",
@@ -125,7 +135,7 @@ O implementa `TicketStorage` para enchufar Redis, DynamoDB, etc.
 Toda excepcion lanzada por el SDK es instancia de `ArcaError`:
 
 ```typescript
-import { Arca, WsfeError, DuplicateInvoiceError } from "arca-sdk";
+import { Arca, WsfeError, DuplicateInvoiceError } from "@lautarosanz/arca-sdk";
 
 try {
   await arca.electronicBilling.createInvoice(input);
